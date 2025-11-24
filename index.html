@@ -1,1 +1,440 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.json"><link rel="shortcut icon" href="/favicon.ico"><title>React App</title><link href="/static/css/main.9e22f45e.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"><div id="experience"/></div><script type="text/javascript" src="/static/js/main.823fdec6.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunil Nirmal | Staff Software Engineer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Vue 3 & GSAP -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: #0a0a0a;
+            --border: #1f1f1f;
+            --text-primary: #ededed;
+            --text-secondary: #888888;
+            --accent: #3b82f6;
+            --spotlight: rgba(255, 255, 255, 0.08);
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        /* --- Header --- */
+        header {
+            margin-bottom: 4rem;
+            max-width: 700px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 100px;
+            margin-bottom: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 500;
+            letter-spacing: -0.04em;
+            margin-bottom: 1rem;
+            background: linear-gradient(to bottom right, #fff, #777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0; /* JS Fade In */
+            transform: translateY(20px);
+        }
+
+        .role {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .bio {
+            line-height: 1.7;
+            color: #d4d4d4;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* --- Bento Grid --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* --- Card Component --- */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            opacity: 0; /* Start hidden for GSAP stagger */
+            transform: translateY(30px);
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #333;
+        }
+
+        /* The Spotlight Effect */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(
+                800px circle at var(--mouse-x) var(--mouse-y), 
+                var(--spotlight), 
+                transparent 40%
+            );
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Grid Spans */
+        .col-8 { grid-column: span 8; }
+        .col-4 { grid-column: span 4; }
+
+        @media (max-width: 900px) {
+            .col-8, .col-4 { grid-column: span 12; }
+            h1 { font-size: 2.5rem; }
+        }
+
+        /* --- Typography & Elements --- */
+        .mono { font-family: var(--font-mono); }
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Experience Timeline */
+        .timeline-item {
+            margin-bottom: 2.5rem;
+            padding-left: 1rem;
+            border-left: 1px solid var(--border);
+        }
+        .timeline-item:last-child { margin-bottom: 0; }
+        
+        .job-header h3 { font-size: 1.1rem; font-weight: 600; color: #fff; }
+        .job-meta { font-size: 0.8rem; color: var(--accent); margin-bottom: 0.5rem; display: block; }
+        .job-bullets { list-style: none; margin-top: 0.8rem; }
+        .job-bullets li {
+            position: relative;
+            padding-left: 1.2rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+        .job-bullets li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Skills */
+        .tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .tag {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            color: #d1d1d1;
+            transition: all 0.2s;
+        }
+        .tag:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* Links */
+        .link-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .link-row:hover { color: #fff; }
+        .link-val { color: var(--text-primary); }
+
+        /* Utility */
+        .text-dim { color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="status-badge mono header-anim">
+                <span class="status-dot"></span>
+                <span>Seattle, WA</span>
+            </div>
+            <h1 class="header-anim">{{ profile.name }}</h1>
+            <p class="role mono header-anim">{{ profile.role }}</p>
+            <p class="bio header-anim">{{ profile.summary }}</p>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            
+            <!-- Left Column: Experience -->
+            <div class="card col-8" @mousemove="handleMouseMove">
+                <div class="card-content">
+                    <div class="label mono">
+                        <span>Work History</span>
+                        <span>01</span>
+                    </div>
+                    
+                    <div class="timeline">
+                        <div v-for="(job, index) in experience" :key="index" class="timeline-item">
+                            <div class="job-header">
+                                <span class="mono text-dim" style="font-size: 0.75rem;">{{ job.period }}</span>
+                                <h3>{{ job.company }}</h3>
+                                <span class="job-meta mono">{{ job.title }}</span>
+                            </div>
+                            <ul class="job-bullets">
+                                <li v-for="(point, pIndex) in job.points" :key="pIndex">
+                                    {{ point }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Skills, Edu, Contact -->
+            <div class="col-4" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                
+                <!-- Skills -->
+                <div class="card" @mousemove="handleMouseMove">
+                    <div class="card-content">
+                        <div class="label mono">
+                            <span>Expertise</span>
+                            <span>02</span>
+                        </div>
+                        <div style="margin-bottom: 1.5rem;">
+                            <p class="mono text-dim" style="margin-bottom: 0.5rem; font-size: 0.8rem;">DOMAINS</p>
+                            <div class="tags mono">
+                                <span v-for="skill in skills.domains" :key="skill" class="tag">{{ skill }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mono text-dim" style="margin-bottom: 0.5rem; font-size: 0.8rem;">TECH STACK</p>
+                            <div class="tags mono">
+                                <span v-for="tech in skills.tech" :key="tech" class="tag">{{ tech }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="card" @mousemove="handleMouseMove">
+                    <div class="card-content">
+                        <div class="label mono">
+                            <span>Education</span>
+                            <span>03</span>
+                        </div>
+                        <div v-for="(edu, index) in education" :key="index" style="margin-bottom: 1rem;">
+                            <div style="display:flex; justify-content:space-between; align-items: baseline;">
+                                <h4 style="font-weight: 500; font-size: 0.95rem;">{{ edu.school }}</h4>
+                            </div>
+                            <div class="text-dim" style="font-size: 0.85rem;">{{ edu.degree }}</div>
+                            <div class="mono text-dim" style="font-size: 0.7rem;">{{ edu.year }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="card" @mousemove="handleMouseMove" style="background: linear-gradient(to bottom, #0a0a0a, #000);">
+                    <div class="card-content">
+                        <div class="label mono">
+                            <span>Connect</span>
+                            <span>04</span>
+                        </div>
+                        <a href="https://www.linkedin.com/in/sunilnirmal" target="_blank" class="link-row mono">
+                            <span>LinkedIn</span>
+                            <span class="link-val">↗</span>
+                        </a>
+                        <a :href="'mailto:' + contact.email" class="link-row mono">
+                            <span>Email</span>
+                            <span class="link-val">@</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            // --- DATA FROM PDF ---
+            const profile = ref({
+                name: 'Sunil Nirmal',
+                role: 'STAFF SOFTWARE ENGINEER @ FACEBOOK | AI INFRASTRUCTURE',
+                summary: 'Passionate about building scalable, reliable, and efficient infrastructure for AI. My field of expertise is data storage, reading, processing and cloud services. Currently leading the development of multiple components of AI Infra at Facebook.'
+            });
+
+            const experience = ref([
+                {
+                    company: 'Facebook (Meta)',
+                    title: 'Staff Software Engineer | AI Infra',
+                    period: 'JULY 2020 — PRESENT',
+                    points: [
+                        'Lead development of multiple components of AI Infra in the ML Data Platform team.',
+                        'Led the migration from jobs to a service model.',
+                        'Designed and developed a memory controller for data reading and a configuration system.',
+                        'Enabled reactive scaling of online training.'
+                    ]
+                },
+                {
+                    company: 'Amazon Web Services',
+                    title: 'Software Development Engineer',
+                    period: 'AUG 2014 — JUNE 2020',
+                    points: [
+                        'Built services in AWS Kumo, AWS Trusted Advisor and AWS Config.',
+                        'Architected solutions for high-scale cloud service reliability.'
+                    ]
+                },
+                {
+                    company: 'NetApp',
+                    title: 'Member of Technical Staff',
+                    period: 'JUNE 2010 — DEC 2012',
+                    points: [
+                        'Worked on the RAID subsystem of Data ONTAP®.',
+                        'Low-level systems programming and storage optimization.'
+                    ]
+                }
+            ]);
+
+            const skills = ref({
+                domains: ['Software Infrastructure', 'Storage Systems', 'Distributed Systems', 'Cloud Services'],
+                tech: ['C / C++', 'Java', 'AWS', 'Python', 'AI/ML Infra']
+            });
+
+            const education = ref([
+                { school: 'University of Pennsylvania', degree: 'MS, Computer Science', year: '2013 — 2014' },
+                { school: 'M.S. Ramaiah Institute', degree: 'BE, Computer Science', year: '2006 — 2010' }
+            ]);
+
+            const contact = ref({
+                email: 'sunil.nirmal.kumar@gmail.com'
+            });
+
+            // --- SPOTLIGHT EFFECT ---
+            const handleMouseMove = (e) => {
+                const card = e.currentTarget;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            };
+
+            // --- ANIMATIONS ---
+            onMounted(() => {
+                // Animate Header
+                gsap.to('.header-anim', {
+                    y: 0,
+                    opacity: 1,
+                    duration: 1,
+                    stagger: 0.15,
+                    ease: "power3.out"
+                });
+
+                // Animate Cards (Staggered Grid)
+                gsap.to('.card', {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    stagger: 0.1,
+                    delay: 0.5,
+                    ease: "power2.out"
+                });
+            });
+
+            return {
+                profile,
+                experience,
+                skills,
+                education,
+                contact,
+                handleMouseMove
+            };
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
