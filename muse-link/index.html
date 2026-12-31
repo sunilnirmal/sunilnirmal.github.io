@@ -31,11 +31,13 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
   if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) { document.getElementById("none").hidden = false; return; }
   link.href = "https://applink.muse.ai/thread/" + id; // the address is fixed: this page opens nothing but Muse chats
   link.hidden = false;
-  // One try to open the app by itself. If the browser refuses, the page stays and the button does it.
+  // One try to open the app by itself. It names no app id: with one, the browser went to Google Play instead.
+  // If no app takes the link, the browser comes back here with ?stay, where only the button is left.
   var nav = performance.getEntriesByType("navigation")[0];
-  if (/Android/i.test(navigator.userAgent) && (!nav || nav.type === "navigate"))
+  if (/Android/i.test(navigator.userAgent) && location.search !== "?stay" && (!nav || nav.type === "navigate"))
     addEventListener("load", function () { setTimeout(function () { // after the button is there
-      location.href = "intent://applink.muse.ai/thread/" + id + "#Intent;scheme=https;package=com.facebook.aura;end";
+      location.href = "intent://applink.muse.ai/thread/" + id + "#Intent;scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(location.origin + location.pathname + "?stay#" + id) + ";end";
     }, 0); });
 })();
 addEventListener("hashchange", function () { location.reload(); });
