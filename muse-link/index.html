@@ -16,29 +16,29 @@ h1{margin:0;font-weight:300;font-size:44px;line-height:1.1}
 p{margin:0;font-size:17px;line-height:1.5}
 a{display:block;padding:24px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:22px;font-weight:500;text-align:center;text-decoration:none}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.second{background:none;color:var(--ink);border:2px solid var(--ink);font-size:17px;padding:16px}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <h1 id="title">Side chat</h1>
 <a id="open" hidden>Open in Muse</a>
+<a id="web" class="second" hidden>Try the other link</a>
 <p id="none" hidden>This link has no chat in it. Go back and tap the update again.</p>
 <noscript><p>This page needs JavaScript to open the chat.</p></noscript>
 <script>
 // The chat's id comes after the # in the address. A browser never sends that part to the website.
 (function () {
-  var id = location.hash.slice(1), link = document.getElementById("open");
+  var id = location.hash.slice(1), link = document.getElementById("open"), web = document.getElementById("web");
   if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) { document.getElementById("none").hidden = false; return; }
-  link.href = "https://applink.muse.ai/thread/" + id; // the address is fixed: this page opens nothing but Muse chats
-  link.hidden = false;
-  // One try to open the app by itself. It names no app id: with one, the browser went to Google Play instead.
-  // If no app takes the link, the browser comes back here with ?stay, where only the button is left.
+  // hatch:// is Muse's own kind of address. Both addresses are fixed: this page opens nothing but Muse chats.
+  link.href = "hatch://thread/" + id;
+  web.href = "https://applink.muse.ai/thread/" + id;
+  link.hidden = web.hidden = false;
+  // Open the app at once. A browser lets a page do so without a tap when another app (the widget) opened the page.
+  // It is done only on a fresh visit, so that Back does not open the app again. If the browser says no, the buttons are left.
   var nav = performance.getEntriesByType("navigation")[0];
-  if (/Android/i.test(navigator.userAgent) && location.search !== "?stay" && (!nav || nav.type === "navigate"))
-    addEventListener("load", function () { setTimeout(function () { // after the button is there
-      location.href = "intent://applink.muse.ai/thread/" + id + "#Intent;scheme=https;S.browser_fallback_url=" +
-        encodeURIComponent(location.origin + location.pathname + "?stay#" + id) + ";end";
-    }, 0); });
+  if (/Android/i.test(navigator.userAgent) && (!nav || nav.type === "navigate")) location.href = link.href;
 })();
 addEventListener("hashchange", function () { location.reload(); });
 </script>
